@@ -1,0 +1,35 @@
+{
+  "user": [
+    {
+      "nom": "jennifer",
+      "prenom": "tozoa",
+      "mail": "toffajelo24@gmail.com",
+      "password": "POIUnbvc1@&é",
+      "telephone": "0695950100"
+    },
+    {
+      "nom": "Test2",
+      "prenom": "Test2",
+      "mail": "test125@test.fr",
+      "password": "POIUnbvc1@&é"
+    },
+    {
+      "nom": "Test3",
+      "prenom": "Test3",
+      "mail": "test126@test.fr",
+      "password": "1234"
+    },
+    {
+      "nom": "Test4",
+      "prenom": "Test4",
+      "mail": "test127@test.fr",
+      "password": "1234"
+    },
+    {
+      "nom": "Test5",
+      "prenom": "Test5",
+      "mail": "test128@test.fr",
+      "password": "1234"
+    }
+  ]
+}
