@@ -30,17 +30,28 @@
 
         <div class="flex flex-col gap-1">
           <label for="email" class="text-sm font-medium">Adresse e-mail <span aria-hidden="true" class="text-error">*</span></label>
+<<<<<<< HEAD
           <input v-model="email"  id="email" name="email" type="email" aria-describedby="email-aide"  
           class="input w-full" required autocomplete="email" placeholder="vous@exemple.fr" />
           <p id="email-aide" class="text-red-500 font-semibold text-xs " v-if="afficherErreurEmail">email invalide</p>
+=======
+          <input v-model="email"  id="email" name="email" type="email" class="input w-full" required autocomplete="email" placeholder="vous@exemple.fr" />
+          <p class="text-red-500 font-semibold text-xs " v-if="afficherErreurEmail">email invalide</p>
+>>>>>>> feat/connexion-auth
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="telephone" class="text-sm font-medium">Téléphone <span aria-hidden="true" class="text-error">*</span></label>
+<<<<<<< HEAD
           <input v-model="telephone" id="telephone"  name="telephone" type="tel" class="input w-full" 
           required autocomplete="tel" placeholder="06 12 34 56 78" aria-describedby="telephone-aide" />
           <p id="telephone-aide" class="text-xs text-base-content/60">Format : 0612345678 ou +33612345678</p>
           <p  class="text-red-500 font-semibold text-xs " v-if="afficherErreurTelephone">Format telephone invalide</p>
+=======
+          <input v-model="telephone" id="telephone" name="telephone" type="tel" class="input w-full" required autocomplete="tel" placeholder="06 12 34 56 78" aria-describedby="telephone-aide" />
+          <p id="telephone-aide" class="text-xs text-base-content/60">Format : 0612345678 ou +33612345678</p>
+          <p class="text-red-500 font-semibold text-xs " v-if="afficherErreurTelephone">Format telephone invalide</p>
+>>>>>>> feat/connexion-auth
         </div>
 
         <div class="grid gap-5 sm:grid-cols-2">
@@ -68,7 +79,11 @@
               
         <div class="space-y-3 pt-2">
           <label class="flex cursor-pointer items-start gap-3"> 
+<<<<<<< HEAD
             <input v-model="conditionsGeneral" type="checkbox" id="checkCondition"    name="cgu" class="checkbox checkbox-primary checkbox-sm mt-0.5" required />
+=======
+            <input v-model="conditionsGeneral" type="checkbox"    name="cgu" class="checkbox checkbox-primary checkbox-sm mt-0.5" required />
+>>>>>>> feat/connexion-auth
             <span class="text-sm">
               J'accepte les
               <NuxtLink to="/cgv" class="link link-primary">conditions générales</NuxtLink>
@@ -86,6 +101,7 @@
         <div aria-live="polite" >
         <div v-if="etat ==='succes'" role="status" class="alert alert-success">
             <Icon name="feather:check-circle" class="size-5" aria-hidden="true" />
+<<<<<<< HEAD
             <span id="affichageSatus">Votre compte a été créé ! <NuxtLink to="/connexion" class="link font-medium">Se connecter</NuxtLink></span>
         </div>
         <div v-else-if="etat === 'erreur'" role="alert" class="alert alert-error">
@@ -95,6 +111,17 @@
         </div>
 
         <button :disabled="isDisabled" :class="{[btnColor.disabled] :isDisabled}" id="submitButton"  type="submit" class="btn btn-primary w-full">
+=======
+            <span>Votre compte a été créé ! <NuxtLink to="/connexion" class="link font-medium">Se connecter</NuxtLink></span>
+        </div>
+        <div v-else-if="etat === 'erreur'" role="alert" class="alert alert-error">
+            <Icon name="feather:alert-circle" class="size-5" aria-hidden="true" />
+            <span>{{ messageErreur }}</span>
+        </div>
+        </div>
+
+        <button :disabled="isDisabled" :class="{[btnColor.disabled] :isDisabled}"  type="submit" class="btn btn-primary w-full">
+>>>>>>> feat/connexion-auth
           <Icon name="feather:user-plus" class="size-4" aria-hidden="true" />
           Créer mon compte
         </button>
