@@ -7,7 +7,8 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "cy:open": "cypress open"
   },
   "dependencies": {
     "@nuxt/fonts": "^0.14.0",
@@ -20,9 +21,12 @@
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
-    "@iconify-json/feather": "^1.2.1"
+    "@iconify-json/feather": "^1.2.1",
+    "cypress": "^16.1.1"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "esbuild@0.27.7": true,
+    "cypress@16.1.1": true
   }
 }

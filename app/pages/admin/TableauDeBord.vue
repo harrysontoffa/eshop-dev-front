@@ -1,8 +1,9 @@
 <template>
     dashboard work
 </template>
-<script>
+<script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware:'admin'
 })
 </script>
