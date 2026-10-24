@@ -10,8 +10,8 @@ import AppSideBarAdmin from '~/components/AppSideBarAdmin.vue';
     <app-side-bar-admin></app-side-bar-admin>
 
 
-    <main class="w-full">
-        <div class=" border border-gray-300 justify-between flex p-3 items-center">
+    <main class="w-full   ">
+        <div class=" border border-gray-300 sticky top-0 z-50  bg-white justify-between flex p-3 items-center">
             <h2 class="font-semibold text- text-xl ">Back-office</h2>
             <div class="flex gap-4">
                 <button class="border border-gray-500 px-4 py-1 rounded-sm font-medium text-xs flex items-center gap-1">Voir le site 
@@ -29,7 +29,7 @@ import AppSideBarAdmin from '~/components/AppSideBarAdmin.vue';
             </div>
             
         </div>
-        <slot></slot>
+        <slot ></slot>
     </main>
     
 

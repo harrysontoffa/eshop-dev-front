@@ -45,7 +45,7 @@
         
         </div>
 
-        <button  type="submit" class="btn btn-primary w-full">
+        <button :disabled="disabledBtn()"  type="submit" class="btn btn-primary w-full">
           <Icon name="feather:log-in" class="size-4" aria-hidden="true" />
           Se connecter
         </button>
@@ -89,6 +89,9 @@ const afficherErreurEmail=computed(()=>{
 const api = useApi()
  const messageErreur = ref('')
  const etat = ref<'repos'|'envoi'|'succes'|'erreur'>('repos')
+ function disabledBtn(){
+  if(!password.value ||  !emailRegex.test(email.value.trim()))return true
+ }
 async function Login(){
     if(!password.value ||  !emailRegex.test(email.value.trim()))return
     try {
