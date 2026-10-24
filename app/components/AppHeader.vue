@@ -1,5 +1,5 @@
 <template>
-    <div class="navbar   shadow-sm bg-primary items-center justify-between px-7 ">
+    <div class="navbar   shadow-sm bg-primary sticky top-0 z-50  items-center justify-between px-7 ">
   
         
     <div class="logo">

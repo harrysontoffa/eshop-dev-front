@@ -17,22 +17,23 @@
         <div class="grid gap-5 sm:grid-cols-2">
           <div class="flex flex-col gap-1">
             <label for="nom" class="text-sm font-medium">Nom <span aria-hidden="true" class="text-error">*</span></label>
-            <input v-model="nom" id="nom" name="nom" type="text" class="input w-full" required minlength="3" maxlength="20" autocomplete="family-name" />
-            <p class="text-red-500 font-semibold text-xs "  v-if="afficherErreurNom">Le nom doit être compris entre 3 et 20 caractères</p>  
+            <input v-model="nom" id="nom" name="nom" type="text" class="input w-full" required minlength="3" maxlength="50" autocomplete="family-name" />
+            <p class="text-red-500 font-semibold text-xs "  v-if="afficherErreurNom">Le nom doit être compris entre 3 et 50 caractères</p>  
         </div>
 
           <div class="flex flex-col gap-1">
             <label for="prenom" class="text-sm font-medium">Prénom <span aria-hidden="true" class="text-error">*</span></label>
-            <input v-model="prenom" id="prenom" name="prenom" type="text" class="input w-full" required minlength="3" maxlength="20" autocomplete="given-name" />
-             <p class="text-red-500 font-semibold text-xs "  v-if="afficherErreurPrenom">Le prénom doit être compris entre 3 et 20 caractères</p>  
+            <input v-model="prenom" id="prenom" name="prenom" type="text" class="input w-full" required minlength="3" 
+            :aria-describedby="afficherErreurPrenom? 'prenom-erreur':undefined" :aria-invalid="afficherErreurPrenom?'true':undefined" maxlength="50" autocomplete="given-name" />
+             <p id="prenom-erreur" class="text-error font-semibold text-xs "  v-if="afficherErreurPrenom">Le prénom doit être compris entre 3 et 50 caractères</p>  
         </div>
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="email" class="text-sm font-medium">Adresse e-mail <span aria-hidden="true" class="text-error">*</span></label>
-          <input v-model="email"  id="email" name="email" type="email" aria-describedby="email-aide"  
-          class="input w-full" required autocomplete="email" placeholder="vous@exemple.fr" />
-          <p id="email-aide" class="text-red-500 font-semibold text-xs " v-if="afficherErreurEmail">email invalide</p>
+          <input v-model="email"  id="email" name="email" type="email" :aria-describedby="afficherErreurEmail? 'email-erreur':undefined"  
+           :aria-invalid="afficherErreurEmail?'true':undefined" class="input w-full" required autocomplete="email" placeholder="vous@exemple.fr" />
+          <p id="email-erreur" class="text-error font-semibold text-xs " v-if="afficherErreurEmail">Saisissez une adresse e-mail valide, par exemple nom@domaine.fr</p>
         </div>
 
         <div class="flex flex-col gap-1">

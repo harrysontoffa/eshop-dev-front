@@ -4,7 +4,7 @@
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col ">
+    <div class="flex min-h-screen  flex-col ">
         <AppHeader></AppHeader>
         <main class="flex-1">
             <slot></slot>

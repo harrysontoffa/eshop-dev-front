@@ -19,9 +19,6 @@ describe('template spec', () => {
       cy.get('#checkCondition').click()
       cy.get('#submitButton').click()
       cy.get('#affichageSatus').should('have.text', 'Votre compte a été créé ! Se connecter')
-      
-      
-
     })
   })
   

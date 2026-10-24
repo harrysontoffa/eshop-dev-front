@@ -14,9 +14,12 @@
   <div></div>
   <div></div>
 </div>
+
 </template>
 
 <script setup lang="ts">
+import AppCatalogue from '~/components/AppCatalogue.vue';
+
  useSeoMeta({
     title:'',
     description: ''

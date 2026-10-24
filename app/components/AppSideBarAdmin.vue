@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-primary h-screen w-max p-5 flex flex-col gap-6">
+    <div class="bg-primary h-screen w-max sticky top-0 p-5 flex flex-col gap-6">
         <AppLogo></AppLogo>
           <ul class="gap-7 flex flex-col">
             <li>
@@ -10,7 +10,9 @@
                     <p class=" text-primary-content " >Tableau de bord</p>
                 </div>
             </li>
+            <NuxtLink to="/admin/produit" class="cursor-pointer "> 
             <li>
+                
                 <div class="flex gap-3 items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                         <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
@@ -18,7 +20,9 @@
                         <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" /></g></svg>
                     <p class=" text-primary-content " >Produits</p>
                 </div>
+                
             </li>
+            </NuxtLink>
             <li>
                 <div class="flex gap-3 items-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
