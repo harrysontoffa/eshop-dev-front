@@ -22,7 +22,9 @@
   },
   "devDependencies": {
     "@iconify-json/feather": "^1.2.1",
-    "cypress": "^16.1.1"
+    "@iconify-json/mdi": "^1.2.3",
+    "cypress": "^16.1.1",
+    "typescript": "^7.0.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

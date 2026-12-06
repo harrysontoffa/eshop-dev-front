@@ -10,10 +10,16 @@
    
   <div class="flex w-max gap-12 ">
     <ul class="flex items-center gap-12 w-max">
+        <NuxtLink to="/Acceuil">
       <li class="text-primary-content  ">Acceuil</li>
+      </NuxtLink>
+      <NuxtLink to="/Catalogue">
       <li class="text-primary-content  ">Catalogue</li>
+      </NuxtLink>
       <li class="text-primary-content  ">A propos </li>
+      <NuxtLink to="/Contact">
       <li class="text-primary-content ">Contact</li>
+      </NuxtLink>
     </ul>
     <div> 
         

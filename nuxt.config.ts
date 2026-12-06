@@ -9,6 +9,12 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   vite: {plugins: [tailwindcss()]},
   modules: ['@nuxt/icon', '@nuxt/fonts'],
+  fonts: {
+    families: [
+      { name: 'Cormorant Garamond', provider: 'google' },
+      { name: 'DM Sans', provider: 'google' }
+    ]
+  },
   
   runtimeConfig: {
     public: {apiBase: ''}

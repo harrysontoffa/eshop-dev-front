@@ -1,28 +1,28 @@
 export default defineNuxtRouteMiddleware(()=> { 
     const token= useCookie('token')
 
-    function lireToken(token: string): {sub: string; role: string} | null {
+    function lireToken(token: string): {sub: string; role: string; exp:number} | null {
     try {
         const payload = token.split('.')[1]
         if (!payload) return null
-        const json = atob(payload)
-        return  JSON.parse(json)
+        return JSON.parse(atob(payload))
         
     } catch (error) {
-        console.error(error)
+         
         return null
     }}
     if(!token.value){
     return navigateTo('/connexion')}
 
-    
-    
-
-      
         const JwtToken = lireToken(token.value)
         const role = JwtToken?.role
-        if (role !== "ADMIN"){
-            return navigateTo('/acceuil')}
+        const maintenant = Math.floor(Date.now() / 1000)
+        if(!JwtToken || JwtToken.exp<maintenant || role !== 'ADMIN'){
+            token.value=null
+            return navigateTo('/connexion')
+        }
+        
+         
              
         
     }

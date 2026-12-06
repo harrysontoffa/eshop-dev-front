@@ -51,6 +51,48 @@
                  <p id="description-erreur" class="text-red-500 font-semibold text-xs "  v-if="afficherErreurDescription">{{ erreursAffichees.description }}</p>
             </div>
 
+            <!-- Origine -->
+            <div class="flex flex-col gap-1">
+              <label for="origine" class="text-sm font-medium text-base-content">
+                Origine <span class="text-error" aria-hidden="true">*</span>
+              </label>
+              <!-- L'option affiche le libellé lisible, la valeur envoyée est celle de l'enum -->
+              <select
+                v-model="origine"
+                id="origine"
+                name="origine"
+                required
+                class="select select-bordered bg-base-200 w-full focus:outline-offset-0"
+                :aria-describedby="erreursAffichees.origine ? 'origine-erreur' : undefined"
+                :aria-invalid="erreursAffichees.origine ? 'true' : undefined"
+                @blur="afficherErreur('origine')"
+              >
+                <option value="" disabled>Choisir une origine</option>
+                <option v-for="o in ORIGINES" :key="o" :value="o">{{ libelleOrigine(o) }}</option>
+              </select>
+              <p id="origine-erreur" class="text-red-500 font-semibold text-xs" v-if="erreursAffichees.origine">{{ erreursAffichees.origine }}</p>
+            </div>
+
+            <!-- Labels (facultatif) -->
+            <div role="group" aria-labelledby="labels-titre" class="flex flex-col gap-1">
+              <p id="labels-titre" class="text-sm font-medium text-base-content">
+                Labels <span class="text-xs text-base-content/60">(optionnel)</span>
+              </p>
+              <p v-if="chargementLabels" class="text-xs text-base-content/70">Chargement des labels...</p>
+              <p v-else-if="erreurLabels" class="text-red-500 font-semibold text-xs">{{ erreurLabels }}</p>
+              <p v-else-if="labels.length === 0" class="text-xs text-base-content/70">Aucun label disponible.</p>
+              <div v-else class="flex flex-wrap gap-x-6 gap-y-2">
+                <label
+                  v-for="label in labels"
+                  :key="label.idLabel"
+                  class="flex cursor-pointer items-center gap-2 text-sm text-base-content"
+                >
+                  <input v-model="idLabels" type="checkbox" :value="label.idLabel" class="checkbox checkbox-primary checkbox-sm" />
+                  {{ label.nom }}
+                </label>
+              </div>
+            </div>
+
 
 
           </div>
@@ -113,6 +155,145 @@
                 :aria-describedby="afficherErreurStock? 'stock-erreur':undefined" :aria-invalid="afficherErreurStock? 'true':undefined"
               />
                  <p id="stock-erreur" class="text-red-500 font-semibold text-xs "  v-if="afficherErreurStock">{{ erreursAffichees.stock }}</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Bloc 2b : contenance, catégorie, composition -->
+        <fieldset :disabled="etat === 'envoi'" class="fieldset w-full rounded-box border border-base-300 bg-base-200/50 p-6">
+          <legend class="fieldset-legend px-2 text-lg font-semibold text-primary">
+            Caractéristiques
+          </legend>
+
+          <div class="flex flex-col gap-6">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <!-- Contenance -->
+              <div class="flex flex-col gap-1">
+                <label for="contenance" class="text-sm font-medium text-base-content">
+                  Contenance <span class="text-error" aria-hidden="true">*</span>
+                </label>
+                <input
+                  :value="contenance"
+                  @input="onContenanceSaisie"
+                  @blur="afficherErreur('contenance')"
+                  id="contenance"
+                  name="contenance"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.01"
+                  required
+                  max="99999999.99"
+                  placeholder="Ex. : 250"
+                  class="input bg-gray-300/20 input-bordered w-full focus:outline-offset-0"
+                  :aria-describedby="erreursAffichees.contenance ? 'contenance-erreur' : undefined"
+                  :aria-invalid="erreursAffichees.contenance ? 'true' : undefined"
+                />
+                <p id="contenance-erreur" class="text-red-500 font-semibold text-xs" v-if="erreursAffichees.contenance">{{ erreursAffichees.contenance }}</p>
+              </div>
+
+              <!-- Unité -->
+              <div class="flex flex-col gap-1">
+                <label for="unite" class="text-sm font-medium text-base-content">
+                  Unité <span class="text-error" aria-hidden="true">*</span>
+                </label>
+                <select
+                  v-model="unite"
+                  id="unite"
+                  name="unite"
+                  required
+                  class="select select-bordered bg-base-200 w-full focus:outline-offset-0"
+                  :aria-describedby="erreursAffichees.unite ? 'unite-erreur' : undefined"
+                  :aria-invalid="erreursAffichees.unite ? 'true' : undefined"
+                  @blur="afficherErreur('unite')"
+                >
+                  <option value="" disabled>Choisir une unité</option>
+                  <option v-for="u in UNITES" :key="u" :value="u">{{ u }}</option>
+                </select>
+                <p id="unite-erreur" class="text-red-500 font-semibold text-xs" v-if="erreursAffichees.unite">{{ erreursAffichees.unite }}</p>
+              </div>
+            </div>
+
+            <!-- Catégorie -->
+            <div class="flex flex-col gap-1">
+              <label for="idCategorie" class="text-sm font-medium text-base-content">
+                Catégorie <span class="text-error" aria-hidden="true">*</span>
+              </label>
+              <select
+                v-model="idCategorie"
+                id="idCategorie"
+                name="idCategorie"
+                required
+                :disabled="chargementCategories"
+                class="select select-bordered bg-base-200 w-full focus:outline-offset-0"
+                :aria-describedby="erreursAffichees.idCategorie || erreurCategories ? 'idCategorie-erreur' : undefined"
+                :aria-invalid="erreursAffichees.idCategorie ? 'true' : undefined"
+                @blur="afficherErreur('idCategorie')"
+              >
+                <option value="" disabled>
+                  {{ chargementCategories ? 'Chargement des catégories...' : 'Choisir une catégorie' }}
+                </option>
+                <option v-for="categorie in categories" :key="categorie.idCategorie" :value="categorie.idCategorie">
+                  {{ categorie.nom }}
+                </option>
+              </select>
+              <p id="idCategorie-erreur" class="text-red-500 font-semibold text-xs" v-if="erreurCategories">{{ erreurCategories }}</p>
+              <p id="idCategorie-erreur" class="text-red-500 font-semibold text-xs" v-else-if="erreursAffichees.idCategorie">{{ erreursAffichees.idCategorie }}</p>
+            </div>
+
+            <!-- Ingrédients -->
+            <div class="flex flex-col gap-1">
+              <label for="ingredients" class="text-sm font-medium text-base-content">
+                Ingrédients <span class="text-error" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                v-model="ingredients"
+                id="ingredients"
+                name="ingredients"
+                rows="3"
+                required
+                placeholder="Ex. : Miel de lavande 100 %"
+                class="textarea textarea-bordered bg-gray-300/20 w-full focus:outline-offset-0"
+                :aria-describedby="erreursAffichees.ingredients ? 'ingredients-erreur' : undefined"
+                :aria-invalid="erreursAffichees.ingredients ? 'true' : undefined"
+                @blur="afficherErreur('ingredients')"
+              ></textarea>
+              <p id="ingredients-erreur" class="text-red-500 font-semibold text-xs" v-if="erreursAffichees.ingredients">{{ erreursAffichees.ingredients }}</p>
+            </div>
+
+            <!-- Allergènes -->
+            <div class="flex flex-col gap-1">
+              <label for="allergenes" class="text-sm font-medium text-base-content">
+                Allergènes <span class="text-error" aria-hidden="true">*</span>
+              </label>
+              <input
+                v-model="allergenes"
+                id="allergenes"
+                name="allergenes"
+                type="text"
+                required
+                placeholder="Ex. : Aucun, ou fruits à coque, lait..."
+                class="input input-bordered bg-gray-300/20 w-full focus:outline-offset-0"
+                :aria-describedby="erreursAffichees.allergenes ? 'allergenes-erreur' : undefined"
+                :aria-invalid="erreursAffichees.allergenes ? 'true' : undefined"
+                @blur="afficherErreur('allergenes')"
+              />
+              <p id="allergenes-erreur" class="text-red-500 font-semibold text-xs" v-if="erreursAffichees.allergenes">{{ erreursAffichees.allergenes }}</p>
+            </div>
+
+            <!-- Conservation (optionnel) -->
+            <div class="flex flex-col gap-1">
+              <label for="conservation" class="text-sm font-medium text-base-content">
+                Conservation <span class="text-xs text-base-content/60">(optionnel)</span>
+              </label>
+              <input
+                v-model="conservation"
+                id="conservation"
+                name="conservation"
+                type="text"
+                placeholder="Ex. : À conserver au frais après ouverture"
+                class="input input-bordered bg-gray-300/20 w-full focus:outline-offset-0"
+              />
             </div>
           </div>
         </fieldset>
@@ -205,9 +386,65 @@ definePageMeta({
     layout: 'admin',
     middleware:'admin'
 })
-import type { Produit } from '~/types/produit'
-type Champ = 'nom' | 'description' | 'prix' | 'stock'
-const CHAMPS: Champ[] = ['nom', 'description', 'prix', 'stock']
+import type { Label, Origine, Produit } from '~/types/produit'
+import { ORIGINES, libelleOrigine } from '~/utils/origine'
+type Champ = 'nom' | 'description' | 'prix' | 'stock' | 'contenance' | 'unite' | 'ingredients' | 'allergenes' | 'idCategorie' | 'origine'
+const CHAMPS: Champ[] = ['nom', 'description', 'prix', 'stock', 'contenance', 'unite', 'ingredients', 'allergenes', 'idCategorie', 'origine']
+
+// '' tant qu'aucune origine n'est choisie dans le select
+const origine = ref<Origine | ''>('')
+function validerOrigine(valeur: Origine | ''): string | null {
+  if (valeur === '') return 'L\'origine est obligatoire.'
+  if (!ORIGINES.includes(valeur)) return 'Choisissez une origine dans la liste.'
+  return null
+}
+
+// Labels : facultatifs, chargés au montage (GET /label) ; on stocke les ids cochés
+const labels = ref<Label[]>([])
+const idLabels = ref<string[]>([])
+const chargementLabels = ref(true)
+const erreurLabels = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    labels.value = await api<Label[]>('/label')
+  } catch {
+    erreurLabels.value = 'Impossible de charger les labels. Rechargez la page.'
+  } finally {
+    chargementLabels.value = false
+  }
+})
+
+const UNITES = ['CL', 'L', 'G', 'KG', 'PIECE'] as const
+interface Categorie { idCategorie: string, nom: string }
+
+const contenance = ref('')
+const contenanceIllisible = ref(false)
+const unite = ref('')
+const ingredients = ref('')
+const allergenes = ref('')
+const conservation = ref('') // optionnel : jamais validé, envoyé seulement s'il n'est pas vide
+const idCategorie = ref('')
+
+const categories = ref<Categorie[]>([])
+const chargementCategories = ref(true)
+const erreurCategories = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    categories.value = await api<Categorie[]>('/categorie')
+  } catch {
+    erreurCategories.value = 'Impossible de charger les catégories. Rechargez la page.'
+  } finally {
+    chargementCategories.value = false
+  }
+})
+
+function onContenanceSaisie(event: Event) {
+  const input = event.target as HTMLInputElement
+  contenance.value = input.value
+  contenanceIllisible.value = input.validity.badInput
+}
 
 const nom = ref('')
 const description = ref('')
@@ -295,6 +532,22 @@ function validerStock(brut: string, illisible: boolean): string | null {
   return null
 }
 
+function validerContenance(brut: string, illisible: boolean): string | null {
+  if (illisible) return 'La contenance doit être un nombre (ex. : 250 ou 33.5).'
+  const valeur = brut.trim()
+  if (valeur === '') return 'La contenance est obligatoire.'
+  const morceaux = prixRegex.exec(valeur)
+  if (!morceaux) return 'La contenance doit être un nombre (ex. : 250 ou 33.5).'
+  if (Number(valeur) <= 0) return 'La contenance doit être supérieure à 0.'
+  if ((morceaux[1] ?? '').replace(/0+$/, '').length > 2) return 'La contenance ne peut pas avoir plus de 2 décimales.'
+  if (Number(valeur) > PRIX_MAX) return 'La contenance est trop grande.'
+  return null
+}
+
+function validerObligatoire(valeur: string, message: string): string | null {
+  return valeur.trim() === '' ? message : null
+}
+
 // Erreur de chaque champ calculée sur sa valeur actuelle : seule source de vérité
 // pour l'affichage des erreurs, le bouton et la soumission.
 const erreurs = computed<Record<Champ, string | null>>(() => ({
@@ -302,19 +555,33 @@ const erreurs = computed<Record<Champ, string | null>>(() => ({
   description: validerDescription(description.value),
   prix: validerPrix(prix.value, prixIllisible.value),
   stock: validerStock(stock.value, stockIllisible.value),
+  contenance: validerContenance(contenance.value, contenanceIllisible.value),
+  unite: (UNITES as readonly string[]).includes(unite.value) ? null : 'Choisissez une unité.',
+  ingredients: validerObligatoire(ingredients.value, 'Les ingrédients sont obligatoires.'),
+  allergenes: validerObligatoire(allergenes.value, 'Les allergènes sont obligatoires (indiquez « Aucun » si besoin).'),
+  idCategorie: validerObligatoire(idCategorie.value, 'Choisissez une catégorie.'),
+  origine: validerOrigine(origine.value),
 }))
 
 // Rien n'a été tapé : pas d'erreur "obligatoire" pendant la saisie (seulement à la soumission)
 function rienSaisi(champ: Champ) {
   if (champ === 'prix') return prix.value === '' && !prixIllisible.value
   if (champ === 'stock') return stock.value === '' && !stockIllisible.value
-  return (champ === 'nom' ? nom.value : description.value) === ''
+  if (champ === 'contenance') return contenance.value === '' && !contenanceIllisible.value
+  const valeurs: Record<'nom' | 'description' | 'unite' | 'ingredients' | 'allergenes' | 'idCategorie' | 'origine', string> = {
+    nom: nom.value, description: description.value, unite: unite.value, origine: origine.value,
+    ingredients: ingredients.value, allergenes: allergenes.value, idCategorie: idCategorie.value,
+  }
+  return valeurs[champ] === ''
 }
 
 const DELAI_ERREUR = 1000 // ms sans frappe avant d'afficher une nouvelle erreur
 
 // Message affiché sous chaque champ (null = aucun)
-const erreursAffichees = reactive<Record<Champ, string | null>>({ nom: null, description: null, prix: null, stock: null })
+const erreursAffichees = reactive<Record<Champ, string | null>>({
+  nom: null, description: null, prix: null, stock: null,
+  contenance: null, unite: null, ingredients: null, allergenes: null, idCategorie: null, origine: null,
+})
 
 function afficherErreur(champ: Champ) {
   erreursAffichees[champ] = rienSaisi(champ) ? null : erreurs.value[champ]
@@ -336,6 +603,12 @@ surveillerChamp('nom', () => nom.value)
 surveillerChamp('description', () => description.value)
 surveillerChamp('prix', () => [prix.value, prixIllisible.value])
 surveillerChamp('stock', () => [stock.value, stockIllisible.value])
+surveillerChamp('contenance', () => [contenance.value, contenanceIllisible.value])
+surveillerChamp('unite', () => unite.value)
+surveillerChamp('ingredients', () => ingredients.value)
+surveillerChamp('allergenes', () => allergenes.value)
+surveillerChamp('idCategorie', () => idCategorie.value)
+surveillerChamp('origine', () => origine.value)
 
 const afficherErreurNom = computed(() => erreursAffichees.nom !== null)
 const afficherErreurDescription = computed(() => erreursAffichees.description !== null)
@@ -394,6 +667,12 @@ function champsManquants() {
   if (description.value.trim() === '') manquants.push('description')
   if (prix.value.trim() === '' && !prixIllisible.value) manquants.push('prix')
   if (stock.value.trim() === '' && !stockIllisible.value) manquants.push('stock')
+  if (contenance.value.trim() === '' && !contenanceIllisible.value) manquants.push('contenance')
+  if (unite.value === '') manquants.push('unité')
+  if (ingredients.value.trim() === '') manquants.push('ingrédients')
+  if (allergenes.value.trim() === '') manquants.push('allergènes')
+  if (idCategorie.value === '') manquants.push('catégorie')
+  if (origine.value === '') manquants.push('origine')
   if (image.value === null && erreurImage.value === null) manquants.push('image')
   return manquants
 }
@@ -401,7 +680,7 @@ function champsManquants() {
 // Renvoie la liste des champs remplis mais dont la valeur ne respecte pas les règles
 function champsInvalides() {
   const manquants = champsManquants()
-  const invalides: string[] = CHAMPS.filter(champ => erreurs.value[champ] !== null && !manquants.includes(champ))
+  const invalides: string[] = CHAMPS.filter(champ => erreurs.value[champ] !== null && rienSaisi(champ) === false)
   if (erreurImage.value !== null) invalides.push('image')
   return invalides
 }
@@ -436,6 +715,15 @@ function reinitialiserFormulaire() {
   stock.value = ''
   prixIllisible.value = false
   stockIllisible.value = false
+  contenance.value = ''
+  contenanceIllisible.value = false
+  unite.value = ''
+  ingredients.value = ''
+  allergenes.value = ''
+  conservation.value = ''
+  idCategorie.value = ''
+  origine.value = ''
+  idLabels.value = []
   image.value = null
   if (apercu.value) URL.revokeObjectURL(apercu.value)
   apercu.value = null
@@ -489,6 +777,15 @@ async function soumettre(){
     // Number(...) retire les zéros inutiles ("010.50" → "10.5"), comme le faisait v-model
     formData.append('prixUnitaire', String(Number(prix.value)))
     formData.append('stock', String(Number(stock.value)))
+    formData.append('contenance', String(Number(contenance.value)))
+    formData.append('unite', unite.value)
+    formData.append('ingredients', ingredients.value.trim())
+    formData.append('allergenes', allergenes.value.trim())
+    if (conservation.value.trim() !== '') formData.append('conservation', conservation.value.trim())
+    formData.append('idCategorie', idCategorie.value)
+    formData.append('origine', origine.value)
+    // Un append par label coché (rien n'est envoyé si aucun label n'est coché)
+    for (const idLabel of idLabels.value) formData.append('idLabels', idLabel)
     formData.append('image', image.value)
 
     await api<Produit>('/produit', {
