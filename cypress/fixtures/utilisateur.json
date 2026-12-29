@@ -1,0 +1,9 @@
+{
+  "nom": "Dupont",
+  "prenom": "Jean",
+  "mail": "cypress",
+  "telephone": "0612345678",
+  "motDePasse": "Cypress#Test2026",
+  "conditionsGenerales": true,
+  "newsletter": false
+}
