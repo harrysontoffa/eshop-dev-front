@@ -52,28 +52,39 @@
       </div>
 
       <p v-if="messageErreur" class="mt-4 text-error">{{ messageErreur }}</p>
-      <!-- Changement de page / catégorie : l'ancienne grille s'efface, la nouvelle se dévoile carte par carte -->
-      <div :style="{ '--sens': sens }">
-        <Transition
-          name="grille"
-          mode="out-in"
-          appear
-          :duration="animations ? { enter: 1300, leave: 520 } : 0"
-          @before-enter="numeroterCartes"
-          @before-leave="numeroterCartes"
-        >
-          <AppCatalogue v-if="produitsFiltres.length" :key="cleGrille" :produits="produitsPage"></AppCatalogue>
-        </Transition>
-      </div>
+      <!-- Zone de hauteur fixe (LIGNES rangées de cartes) : la pagination en dessous ne bouge jamais,
+           même sur une page incomplète, pendant le chargement ou quand il n'y a aucun résultat -->
+      <div ref="zoneGrille" :style="{ minHeight: `${HAUTEUR_ZONE}px` }">
+        <!-- Changement de page / catégorie : l'ancienne grille s'efface, la nouvelle se dévoile carte par carte -->
+        <div :style="{ '--sens': sens }">
+          <Transition
+            name="grille"
+            mode="out-in"
+            appear
+            :duration="animations ? { enter: 1300, leave: 520 } : 0"
+            @before-enter="numeroterCartes"
+            @before-leave="numeroterCartes"
+          >
+            <!-- grid! : remplace le flex-wrap d'AppCatalogue par une grille de "colonnes" colonnes réparties sur toute la largeur -->
+            <AppCatalogue
+              v-if="produitsFiltres.length"
+              :key="cleGrille"
+              :produits="produitsPage"
+              class="grid! justify-between"
+              :style="{ gridTemplateColumns: `repeat(${colonnes}, ${LARGEUR_CARTE}px)` }"
+            ></AppCatalogue>
+          </Transition>
+        </div>
 
-      <!-- Aucun résultat avec les filtres choisis -->
-      <div v-if="produits.length && !produitsFiltres.length" class="mt-8 flex flex-col items-center gap-3 text-center" role="status">
-        <Icon name="lucide:search-x" class="size-10 text-base-content/40" aria-hidden="true" />
-        <p class="text-base-content">Aucun produit ne correspond à vos filtres</p>
-        <button type="button" class="btn btn-outline btn-primary rounded-full" @click="reinitialiser">
-          <Icon name="lucide:rotate-ccw" class="size-4" />
-          Effacer les filtres
-        </button>
+        <!-- Aucun résultat avec les filtres choisis -->
+        <div v-if="produits.length && !produitsFiltres.length" class="mt-8 flex flex-col items-center gap-3 text-center" role="status">
+          <Icon name="lucide:search-x" class="size-10 text-base-content/40" aria-hidden="true" />
+          <p class="text-base-content">Aucun produit ne correspond à vos filtres</p>
+          <button type="button" class="btn btn-outline btn-primary rounded-full" @click="reinitialiser">
+            <Icon name="lucide:rotate-ccw" class="size-4" />
+            Effacer les filtres
+          </button>
+        </div>
       </div>
 
       <!-- Pagination -->
@@ -127,7 +138,34 @@ const TOUT = ''
 const categorieActive = ref(TOUT)
 const tri = ref('popularite')
 
-const PAR_PAGE = 8
+// ───── Disposition de la grille ─────
+// Le nombre de cartes par page s'adapte à la largeur : autant de colonnes que possible × LIGNES rangées,
+// pour que chaque page remplisse toute la zone des produits.
+const LIGNES = 3
+const COLONNES_MAX = 7    // 7 colonnes × 3 lignes = 21 cartes par page (moins de colonnes si l'écran est trop étroit)
+const LARGEUR_CARTE = 240 // w-60 d'AppProductCard, en px
+const HAUTEUR_CARTE = 280 // h-70 d'AppProductCard, en px
+const ECART = 16          // gap-4 d'AppCatalogue, en px (écart minimum entre deux cartes)
+const MARGE_HAUT = 12     // mt-3 d'AppCatalogue, en px
+const HAUTEUR_ZONE = MARGE_HAUT + LIGNES * HAUTEUR_CARTE + (LIGNES - 1) * ECART
+
+const zoneGrille = ref<HTMLElement | null>(null)
+const colonnes = ref(COLONNES_MAX) // valeur de départ (rendu serveur), recalculée dès l'affichage
+const parPage = computed(() => colonnes.value * LIGNES)
+
+let observateur: ResizeObserver | undefined
+onMounted(() => {
+  if (!zoneGrille.value) return
+  // Recalcule le nombre de colonnes à chaque changement de largeur (fenêtre redimensionnée, etc.)
+  observateur = new ResizeObserver(([entree]) => {
+    const largeur = entree!.contentRect.width
+    const colonnesQuiTiennent = Math.floor((largeur + ECART) / (LARGEUR_CARTE + ECART))
+    colonnes.value = Math.min(COLONNES_MAX, Math.max(1, colonnesQuiTiennent))
+  })
+  observateur.observe(zoneGrille.value)
+})
+onBeforeUnmount(() => observateur?.disconnect())
+
 const api = useApi()
 const produits = ref<Produit[]>([])
 const etat = ref<'repos' | 'chargement' | 'erreur'>('repos')
@@ -218,12 +256,17 @@ const produitsFiltres = computed(() =>
   }),
 )
 
-const totalPages = computed(() => Math.max(1, Math.ceil(produitsFiltres.value.length / PAR_PAGE)))
+const totalPages = computed(() => Math.max(1, Math.ceil(produitsFiltres.value.length / parPage.value)))
 
-// Les produits de la page courante (10 par page)
+// Si la fenêtre s'élargit, il y a moins de pages : on ne reste pas sur une page qui n'existe plus
+watch(totalPages, (total) => {
+  if (pageCourante.value > total) pageCourante.value = total
+})
+
+// Les produits de la page courante (parPage par page)
 const produitsPage = computed(() => {
-  const debut = (pageCourante.value - 1) * PAR_PAGE
-  return produitsFiltres.value.slice(debut, debut + PAR_PAGE)
+  const debut = (pageCourante.value - 1) * parPage.value
+  return produitsFiltres.value.slice(debut, debut + parPage.value)
 })
 
 // Pages affichées : première, dernière et voisines de la page courante, "…" pour les trous

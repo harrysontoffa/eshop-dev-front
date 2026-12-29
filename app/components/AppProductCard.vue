@@ -1,4 +1,6 @@
 <template>
+  <!-- Conteneur "relative" : sert de repère au bouton favori, placé hors du lien -->
+  <div class="relative w-60">
   <NuxtLink :to="`/produitDetaille/${props.idProduit}`">
   <article class="flex w-60 h-70 flex-col overflow-hidden rounded-sm bg-white  shadow-[0_20px_30px_-5px_rgba(0,0,0,12)]">
 
@@ -19,20 +21,6 @@
           Circuit court
         </span>
       </div>
-
-      <!-- Bouton favori en haut à droite -->
-      <button
-          type="button"
-          :aria-label="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
-          class="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-base-100/80 transition"
-          @click="basculer(props.idProduit)"
-        >
-          <Icon
-            :name="isFavorite ? 'mdi:heart' : 'mdi:heart-outline'"
-            class="size-4"
-            :class="isFavorite ? 'text-error' : 'text-base-content/40'"
-          />
-        </button>
 
       <!-- Pastille de la région en bas à droite -->
       <div
@@ -68,17 +56,38 @@
       </div>
 
       <!-- Bouton d'ajout au panier -->
-      <AppButton :is-diabled=false text="AJouter au panier" color="green" class="!mt-0 !h-7 !min-h-7 !w-full !gap-1 !px-2 !text-xs"></AppButton>
+      <!-- .prevent.stop : la carte est dans un NuxtLink, sans ça le clic ouvrirait la page du produit -->
+      <AppButton  :is-diabled="props.stock <= 0" text="Ajouter au panier" @click.prevent.stop="ajouterAuPanier" color="green" class="!mt-0 !h-7 !min-h-7 !w-full !gap-1 !px-2 !text-xs"></AppButton>
+      <AppButton  :is-diabled="props.stock <= 0" text="reduire au panier" @click.prevent.stop="reduireDuPanier" color="green" class="!mt-0 !h-7 !min-h-7 !w-full !gap-1 !px-2 !text-xs"></AppButton>
+      <AppButton  :is-diabled="props.stock <= 0" text="supprimer du panier" @click.prevent.stop="supprimerDuPanier" color="green" class="!mt-0 !h-7 !min-h-7 !w-full !gap-1 !px-2 !text-xs"></AppButton>
 
       <hr class="border-base-300" />
     </div>
 
   </article>
   </NuxtLink>
+
+  <!-- Bouton favori en haut à droite : hors du NuxtLink, un clic ne mène plus à la page du produit -->
+  <button
+    type="button"
+    :aria-label="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+    class="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-base-100/80 transition"
+    @click="basculer(props.idProduit)"
+  >
+    <Icon
+      :name="isFavorite ? 'mdi:heart' : 'mdi:heart-outline'"
+      class="size-4"
+      :class="isFavorite ? 'text-error' : 'text-base-content/40'"
+    />
+  </button>
+  </div>
 </template>
 
 <script setup lang="ts">
 import AppBadgeLocalite from './AppBadgeLocalite.vue'
+import { usePanier } from '~/composables/usePanier'
+import type { Produit as ProduitPanier } from '~/types/produit'
+const { ajouterArticle,retirerArticle,supprimerArticle } = usePanier()
 const { favoris } = useFavoris() 
 
 // ───── PROPS ─────
@@ -120,8 +129,22 @@ const prixFormate = computed(() =>
 
 // ───── FAVORIS (localStorage) ─────
 
-const { estFavori, basculer } = useFavoris()
+const { estFavori, basculer, } = useFavoris()
 const isFavorite = computed(() => estFavori(props.idProduit))
+
+// ───── PANIER ─────
+// On copie les props ({ ...props }) pour stocker un objet simple dans le panier.
+// Le "as" est nécessaire car l'interface Produit de la carte est un peu plus large
+// que celle de types/produit.ts (origine en string, pas de labels).
+function ajouterAuPanier() {
+  ajouterArticle({ ...props } as ProduitPanier)
+}
+function reduireDuPanier() {
+  retirerArticle({ ...props } as ProduitPanier)
+}
+function supprimerDuPanier() {
+  supprimerArticle({ ...props } as ProduitPanier)
+}
 
 
 </script>

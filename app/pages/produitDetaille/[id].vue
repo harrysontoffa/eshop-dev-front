@@ -87,15 +87,40 @@
         </p>
         
 
-        <!-- Quantité + panier -->
+        <!-- Quantité + panier : le sélecteur affiche la quantité de ce produit déjà dans le panier.
+             "!detaillesProduit" : boutons inactifs tant que le produit n'est pas chargé depuis l'API -->
         <div class="mt-3 flex items-center gap-4">
           <div class="flex h-10 items-center rounded-md border border-base-300">
-            <button type="button" class="px-3 text-base-content/60" aria-label="Diminuer la quantité">-</button>
-            <span class="w-10 text-center text-sm">0</span>
-            <button type="button" class="px-3 text-base-content/60" aria-label="Augmenter la quantité">+</button>
+            <button
+              type="button"
+              class="h-full px-3 text-base-content/60 disabled:cursor-not-allowed disabled:opacity-30"
+              aria-label="Diminuer la quantité"
+              :disabled="!detaillesProduit || quantiteDansPanier === 0"
+              @click="detaillesProduit && retirerArticle(detaillesProduit)"
+            >-</button>
+            <span class="w-10 text-center text-sm" aria-live="polite">{{ quantiteDansPanier }}</span>
+            <button
+              type="button"
+              class="h-full px-3 text-base-content/60 disabled:cursor-not-allowed disabled:opacity-30"
+              aria-label="Augmenter la quantité"
+              :disabled="!detaillesProduit || enRupture || quantiteDansPanier >= detaillesProduit.stock"
+              @click="detaillesProduit && ajouterArticle(detaillesProduit)"
+            >+</button>
           </div>
+
+          <!-- Poubelle : retire entièrement ce produit du panier -->
+          <button
+            type="button"
+            class="grid size-10 place-items-center rounded-md border border-base-300 text-base-content/60 transition hover:border-error hover:text-error disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-base-300 disabled:hover:text-base-content/60"
+            aria-label="Supprimer ce produit du panier"
+            title="Supprimer du panier"
+            :disabled="!detaillesProduit || quantiteDansPanier === 0"
+            @click="detaillesProduit && supprimerArticle(detaillesProduit)"
+          >
+            <Icon name="lucide:trash-2" class="size-5" />
+          </button>
           <AppButton v-if="enRupture" :is-diabled=true   text="Ajouter au panier" color="green" class="!mt-0 !h-10 !min-h-10 !px-6 !text-sm"></AppButton>
-          <AppButton v-else :is-diabled=false  text="Ajouter au panier" color="green" class="!mt-0 !h-10 !min-h-10 !px-6 !text-sm"></AppButton>
+          <AppButton v-else :is-diabled=false  text="Ajouter au panier" @click="detaillesProduit && ajouterArticle(detaillesProduit)" color="green" class="!mt-0 !h-10 !min-h-10 !px-6 !text-sm"></AppButton>
         </div>
 
         <!-- Réassurance -->
@@ -280,6 +305,18 @@ const id = computed(() => route.params.id as string)
 
 const detaillesProduit= ref<Produit>()
 const api = useApi()
+const { ajouterArticle, retirerArticle, supprimerArticle, articles } = usePanier()
+
+// Quantité de ce produit déjà dans le panier (0 s'il n'y est pas).
+// Le panier vient du localStorage, inconnu du serveur : on attend que la page soit montée
+// pour l'afficher, sinon le "disabled" calculé par le serveur (panier vide) resterait
+// sur les boutons après l'hydratation.
+const estMonte = ref(false)
+onMounted(() => { estMonte.value = true })
+const quantiteDansPanier = computed(() => {
+  if (!estMonte.value) return 0
+  return articles.value.find(ligne => ligne.produit.idProduit === id.value)?.quantite ?? 0
+})
 
 // ───── Produits similaires (même appel API que la page Catalogue) ─────
 const NB_SIMILAIRES = 12

@@ -7,6 +7,11 @@ export interface Label {
   icone: string | null // clé d'icône (bio, feuille, goutte...) ou null
 }
 
+export interface LignePanier {
+  produit: Produit
+  quantite: number
+}
+
 export interface Produit {
   idProduit: string
   nom: string

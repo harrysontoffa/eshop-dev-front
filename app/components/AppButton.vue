@@ -5,6 +5,7 @@
       </button>
 </template>
 <script setup lang="ts">
+// Bouton générique : le @click posé par le parent est transmis automatiquement au <button>
 
 const  buttonColor: Record<string, string> = {
     "green": "btn-primary",

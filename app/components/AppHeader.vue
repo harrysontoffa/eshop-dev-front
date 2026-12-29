@@ -9,6 +9,7 @@
     </div>
    
   <div class="flex w-max gap-12 ">
+    
     <ul class="flex items-center gap-12 w-max">
         <NuxtLink to="/Acceuil">
       <li class="text-primary-content  ">Acceuil</li>
